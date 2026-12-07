@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的 Web 小游戏实验室</title>
+  <style>
+    :root {
+      --navy: #1f3a5f;
+      --orange: #d96a1e;
+      --bg: #f4f6fa;
+      --gray: #6b7280;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      color: #1f2937;
+    }
+    header {
+      background: var(--navy);
+      color: #fff;
+      padding: 48px 24px 40px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 10px; font-size: 30px; letter-spacing: 1px; }
+    header p { margin: 0; color: #c9d6e8; font-size: 14px; }
+    .bar {
+      height: 4px;
+      background: linear-gradient(90deg, var(--orange), #f2a65a);
+    }
+    main { max-width: 960px; margin: 0 auto; padding: 36px 24px 64px; }
+    .status {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .chip {
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px 18px;
+      box-shadow: 0 2px 10px rgba(31, 58, 95, 0.08);
+      font-size: 14px;
+      color: var(--gray);
+    }
+    .chip b { color: var(--navy); font-size: 20px; margin-right: 4px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      gap: 16px;
+    }
+    a.card {
+      display: block;
+      background: #fff;
+      border-radius: 14px;
+      padding: 20px 18px;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 2px 10px rgba(31, 58, 95, 0.08);
+      border-left: 5px solid var(--orange);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    a.card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 22px rgba(31, 58, 95, 0.16);
+    }
+    a.card .day { font-size: 12px; color: var(--gray); letter-spacing: 1px; }
+    a.card .name { margin-top: 6px; font-size: 17px; font-weight: 700; color: var(--navy); }
+    a.card .hint { margin-top: 8px; font-size: 12px; color: var(--gray); }
+    .empty {
+      background: #fff;
+      border-radius: 14px;
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--gray);
+      font-size: 14px;
+    }
+    footer {
+      text-align: center;
+      color: var(--gray);
+      font-size: 12px;
+      padding: 0 24px 40px;
+    }
+    footer a { color: var(--navy); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>我的 Web 小游戏实验室</h1>
+    <p>30 天，从「你好世界」到一个能发给同学玩的游戏</p>
+  </header>
+  <div class="bar"></div>
+
+  <main>
+    <div class="status">
+      <div class="chip"><b id="days">0</b>天已完成</div>
+      <div class="chip"><b id="left">30</b>天还剩</div>
+      <div class="chip">每天 1 小时 · 30 分钟学 + 30 分钟写</div>
+    </div>
+
+    <div id="list" class="grid"></div>
+    <div id="empty" class="empty" style="display:none">
+      还没有任何练习。<br>去双击仓库里的「新建今天的文件夹.bat」，从 Day 1 开始吧。
+    </div>
+  </main>
+
+  <footer>
+    仓库：<a id="repo" href="#">wosaka-lsx/web-games</a> · 由 GitHub Pages 自动发布
+  </footer>
+
+  <script>
+    const OWNER = 'wosaka-lsx';
+    const REPO = 'web-games';
+    document.getElementById('repo').href = `https://github.com/${OWNER}/${REPO}`;
+
+    // 第一天到第 N 天的主题（和 README 保持同步，方便给卡片加提示）
+    const TOPICS = {
+      1: 'HTML 结构',
+      2: '常用标签',
+      3: 'CSS 盒模型',
+      4: 'Flex 布局',
+      5: '定位与按钮',
+      6: '游戏开始界面',
+      7: '复盘',
+      8: '变量与数据',
+      9: '条件与循环',
+      10: '函数',
+      11: '数组与对象',
+      12: 'DOM 操作',
+      13: '事件与定时器',
+      14: '方块移动',
+      15: 'Canvas 基础',
+      16: '游戏循环',
+      17: '键盘控制',
+      18: '碰撞检测',
+      19: '画文字与分数',
+      20: '方块躲避',
+      21: '速度与 dt',
+      22: '打砖块骨架',
+      23: '挡板控制',
+      24: '球的反弹',
+      25: '砖块与计分',
+      26: '胜负判定',
+      27: '美化',
+      28: '最高分存档',
+      29: '打包发布',
+      30: '复盘与规划'
+    };
+
+    async function load() {
+      const list = document.getElementById('list');
+      const empty = document.getElementById('empty');
+      try {
+        const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/`, {
+          headers: { 'Accept': 'application/vnd.github+json' }
+        });
+        if (!res.ok) throw new Error('api ' + res.status);
+        const items = await res.json();
+        const days = items
+          .filter(i => i.type === 'dir' && /^day\d+$/.test(i.name))
+          .map(i => ({ name: i.name, n: parseInt(i.name.replace('day', ''), 10) }))
+          .sort((a, b) => a.n - b.n);
+
+        const extra = items
+          .filter(i => i.type === 'dir' && i.name === 'game-brick')
+          .map(i => ({ name: i.name, n: 99 }));
+
+        const all = days.concat(extra);
+        if (!all.length) { empty.style.display = 'block'; return; }
+
+        list.innerHTML = all.map(d => {
+          const isGame = d.n === 99;
+          const title = isGame ? '打砖块（成品）' : `Day ${d.n}：${TOPICS[d.n] || '练习'}`;
+          const hint = isGame ? '第 22~30 天整合的完整游戏' : '点击打开当天练习';
+          return `<a class="card" href="./${d.name}/">
+            <div class="day">${isGame ? 'FINAL' : 'DAY ' + d.n}</div>
+            <div class="name">${title}</div>
+            <div class="hint">${hint}</div>
+          </a>`;
+        }).join('');
+
+        document.getElementById('days').textContent = days.length;
+        document.getElementById('left').textContent = Math.max(0, 30 - days.length);
+      } catch (e) {
+        empty.style.display = 'block';
+        empty.innerHTML = '暂时读不到目录列表（可能是网络或 API 限流）。<br>稍后刷新，或直接访问仓库：<a href="https://github.com/' + OWNER + '/' + REPO + '">GitHub</a>';
+      }
+    }
+    load();
+  </script>
+</body>
+</html>
