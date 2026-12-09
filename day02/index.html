@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>Day 2 - 我的个人介绍页</title>
+  <style>
+    /* Day 3 才正式学 CSS，这里先给最少的样式，让页面不难看 */
+    body {
+      font-family: "Microsoft YaHei", sans-serif;
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 20px;
+      line-height: 1.8;
+      color: #222;
+    }
+    img { width: 200px; border-radius: 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- ======================
+       Day 2 任务：认识 8 个常用标签
+       ====================== -->
+
+  <!-- 1. h1：一级标题，整个页面最大的标题 -->
+  <h1>刘书旭</h1>
+
+  <!-- 2. p：段落，写一段文字 -->
+  <p>
+     我是刘书旭，辽宁工业大学车辆工程专业 2025 级。
+  最近在自学网页开发，目标是 30 天内做出第一个能玩的小游戏。
+  平时喜欢玩游戏、写点代码，也喜欢睡懒觉。
+  </p>
+
+  <hr>
+
+  <!-- 3. h2：二级标题，用来分小节 -->
+  <h2>我的爱好</h2>
+
+  <!-- 4. ul + li：无序列表（带圆点） -->
+  <ul>
+    <li>玩游戏</li>
+    <li>学代码</li>
+    <li>睡懒觉</li>
+  </ul>
+
+  <h2>我的照片</h2>
+
+  <!-- 5. img：图片。把 src 换成你自己的图片路径（放在同目录下最简单） -->
+  <img src="photo.jpg" alt="这里是我的照片">
+
+  <h2>找到我</h2>
+
+  <!-- 6. a：超链接，target="_blank" 表示新标签页打开 -->
+  <p>
+    我的 GitHub：
+    <a href="https://github.com/wosaka-lsx" target="_blank">wosaka-lsx</a>
+  </p>
+
+  <!-- 7. span：行内标签，用来单独给一小段文字加效果 -->
+  <p>
+    我最喜欢的一句话是：
+    <span style="color:#d96a1e; font-weight:bold;">先完成，再完美。</span>
+  </p>
+
+  <!-- 8. div：块级容器，把一块内容包起来（以后配合 CSS 排版用） -->
+  <div style="background:#f4f6fa; padding:16px; border-radius:12px; margin-top:24px;">
+    <h3>学习计划</h3>
+    <p>30 天，从一个网页到一个小游戏。今天是我第 2 天。</p>
+  </div>
+
+  <!-- ==================================================
+       写完上面的内容后，做下面 5 件事（30 分钟）：
+       1. 把 h1 改成你自己的名字
+       2. 把第一段 p 改成你自己的介绍（2~3 句）
+       3. 把 ul 里的 3 个爱好改成你自己的
+       4. 放一张照片到 day02 文件夹，命名 photo.jpg（或改 src 路径）
+       5. 把 a 的 href 改成你自己的 GitHub 地址
+       保存（Ctrl+S）→ 浏览器按 F5 看效果
+       ================================================== -->
+
+</body>
+</html>
